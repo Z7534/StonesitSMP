@@ -1,6 +1,6 @@
 # 🪑 StonesitSMP – Folia-26.2 Sit-, Pose- & PlayerSit-Plugin
 
-Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.0.0).  
+Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.1.0).  
 StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-native** Sit-, Lay-, LegsUp-, Spin- und PlayerSit-Plugin (Java 25, `folia-supported: true`).
 
 ---
@@ -57,7 +57,7 @@ Alle Nachrichten werden automatisch in SmallCaps formatiert.
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.3"
 .\gradlew.bat build --no-daemon
 ```
-Die fertige JAR liegt unter `build/libs/StonesitSMP-1.0.0.jar`.
+Die fertige JAR liegt unter `build/libs/StonesitSMP-1.1.0.jar`.
 
 ---
 
@@ -66,3 +66,12 @@ Die fertige JAR liegt unter `build/libs/StonesitSMP-1.0.0.jar`.
 ### 🚀 Eigenständiges Folia-26.2-Release (aus ZtoneSMP extrahiert)
 * **Auslagerung aus ZtoneSMP:** Das komplette Folia-26.2-StoneSit-Modul wurde als eigenständiges Plugin (`de.Z7534.stonesitsmp.StonesitSMP`) extrahiert.
 * **Folia-Optimierungen & `/lay`-Fix:** Enthält region-lokales `getNearbyPlayers` sowie den `/lay`-Kopf-Fix (Kopf schaut stets sauber gerade nach oben).
+
+---
+
+## 6. Changelog v1.1.0
+
+### 🔔 Folia-nativer GitHub-Update-Checker
+* **Versionierung:** Plugin auf Version `1.1.0` (`+0.1.0` Minor) angehoben.
+* **Automatischer GitHub-Update-Checker (Folia):** Prüft beim Start über `AsyncScheduler` auf neue Releases (`Z7534/StonesitSMP`) und benachrichtigt Admins (`stonesit.admin`) per `EntityScheduler`.
+* **Automatisches Config-Update:** `ConfigUtil.loadAndSync` ergänzt fehlende Optionen in `config.yml` automatisch bei jedem Start & Reload.

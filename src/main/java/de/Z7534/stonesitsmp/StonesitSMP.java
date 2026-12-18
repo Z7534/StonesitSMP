@@ -99,6 +99,8 @@ public final class StonesitSMP extends JavaPlugin {
             }
         }
 
+        new de.Z7534.stonesitsmp.util.GitHubUpdateChecker(this, "Z7534", "StonesitSMP", "stonesit.admin").start();
+
         getLogger().info("StonesitSMP v" + getDescription().getVersion() + " (Folia 26.2) wurde aktiviert.");
     }
 
