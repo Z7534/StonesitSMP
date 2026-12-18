@@ -1,0 +1,68 @@
+# 🪑 StonesitSMP – Folia-26.2 Sit-, Pose- & PlayerSit-Plugin
+
+Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.0.0).  
+StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-native** Sit-, Lay-, LegsUp-, Spin- und PlayerSit-Plugin (Java 25, `folia-supported: true`).
+
+---
+
+## 📑 Inhaltsverzeichnis
+1. [Übersicht & Features](#-übersicht--features)
+2. [Befehle & Berechtigungen](#1-befehle--berechtigungen)
+3. [Folia-26.2-Architektur & Integrationen](#2-folia-262-architektur--integrationen)
+4. [Konfiguration](#3-konfiguration)
+5. [Kompilierung & Entwicklung](#4-kompilierung--entwicklung)
+6. [Changelog v1.0.0](#5-changelog-v100)
+
+---
+
+## 🧩 Übersicht & Features
+
+* **Block-Sitzen (`/sit` & Rechtsklick):** Sitzen auf Treppen, Stufen, Teppichen sowie beliebigen Blöcken per `/sit` (`/gsit`, `/stonesit`).
+* **Posen (`/lay`, `/legsup`, `/spin`):** Hinlegen (inkl. optionalem Nacht-Skip ohne Respawn-Punkt und geradem Blick nach oben), Beine hochlegen sowie 360°-Spin-Animation.
+* **PlayerSit & EntitySit:** Auf andere Spieler (stapelbar) oder Entities setzen, inkl. Admin-Schutz vor Sneak-Abwurf & Kicken (`stonesit.bypass.sneakeject`, `stonesit.bypass.kick`, `stonesit.bypass.onsit`).
+* **100% Folia-26.2-nativ:** Keine `BukkitScheduler`-Aufrufe – nutzt `GlobalRegionScheduler`, `EntityScheduler`, `teleportAsync` und region-lokales `getNearbyPlayers(range)`.
+
+---
+
+## 1. Befehle & Berechtigungen
+
+| Befehl | Aliase | Beschreibung | Berechtigung |
+| :--- | :--- | :--- | :--- |
+| `/sit` | `/gsit`, `/stonesit` | Setzt dich auf den aktuellen Block | `stonesit.sit` |
+| `/lay` | `/glay`, `/layback`, `/glayback` | Legt dich auf den aktuellen Block | `stonesit.lay` |
+| `/legsup` | `/glegsup` | Legt dich mit angewinkelten Beinen hin | `stonesit.legsup` |
+| `/spin` | `/gspin`, `/stonespin` | Startet eine 360°-Spin-Animation | `stonesit.spin` |
+| `/stonesitreload` | `/gsitreload` | Lädt `config.yml` neu | `stonesit.reload` |
+
+---
+
+## 2. Folia-26.2-Architektur & Integrationen
+
+* **Threading:** Pose-Ticks über `GlobalRegionScheduler` + per-Player `EntityScheduler`, Dismount-/Entity-Removals über `EntityScheduler`, Teleports via `teleportAsync`, `ConcurrentHashMap`-Collections.
+* **WorldGuard (optional, `softdepend`):** Registriert die Custom-Flag `sit` (`/rg flag <region> sit allow|deny`).
+* **PlaceholderAPI (optional, `softdepend`):** Registriert `%stonesit_...%` und `%gsit_...%`.
+
+---
+
+## 3. Konfiguration
+
+*Konfigurationsdatei:* `plugins/StonesitSMP/config.yml`  
+Alle Nachrichten werden automatisch in SmallCaps formatiert.
+
+---
+
+## 4. Kompilierung & Entwicklung
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.3"
+.\gradlew.bat build --no-daemon
+```
+Die fertige JAR liegt unter `build/libs/StonesitSMP-1.0.0.jar`.
+
+---
+
+## 5. Changelog v1.0.0
+
+### 🚀 Eigenständiges Folia-26.2-Release (aus ZtoneSMP extrahiert)
+* **Auslagerung aus ZtoneSMP:** Das komplette Folia-26.2-StoneSit-Modul wurde als eigenständiges Plugin (`de.Z7534.stonesitsmp.StonesitSMP`) extrahiert.
+* **Folia-Optimierungen & `/lay`-Fix:** Enthält region-lokales `getNearbyPlayers` sowie den `/lay`-Kopf-Fix (Kopf schaut stets sauber gerade nach oben).
