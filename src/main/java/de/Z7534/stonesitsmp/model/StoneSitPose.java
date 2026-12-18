@@ -369,7 +369,7 @@ public final class StoneSitPose {
     private boolean sleepingIgnoredCache;
     private final int renderRangeSquared;
 
-    private int layTicks = 0;
+    private volatile int layTicks = 0;
 
     public StoneSitPose(StonesitSMP plugin, StoneSitConfig config, Seat seat, PoseType poseType) throws Exception {
         this.plugin = plugin;

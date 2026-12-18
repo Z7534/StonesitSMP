@@ -190,7 +190,11 @@ public final class SitManager {
 
         Seat seat = new Seat(block, seatLocation, entity, seatEntity, returnLocation);
         seats.put(entity.getUniqueId(), seat);
-        blockSeats.computeIfAbsent(block, b -> new HashSet<>()).add(seat);
+        blockSeats.compute(block, (b, set) -> {
+            Set<Seat> target = set != null ? set : ConcurrentHashMap.newKeySet();
+            target.add(seat);
+            return target;
+        });
         return seat;
     }
 
@@ -267,7 +271,11 @@ public final class SitManager {
         );
         removeSeatFromBlockMap(seat);
         seat.setBlock(nextBlock);
-        blockSeats.computeIfAbsent(nextBlock, b -> new HashSet<>()).add(seat);
+        blockSeats.compute(nextBlock, (b, set) -> {
+            Set<Seat> target = set != null ? set : ConcurrentHashMap.newKeySet();
+            target.add(seat);
+            return target;
+        });
         seat.setLocation(newSeatLocation);
         setEntityLocation(seatEntity, newSeatLocation);
         if (!seatEntity.isValid() || !seatEntity.getPassengers().contains(entity)) {
@@ -318,24 +326,20 @@ public final class SitManager {
     }
 
     private void removeSeatFromBlockMap(Seat seat) {
-        boolean removed = false;
+        final boolean[] removed = {false};
         Block seatBlock = seat.getBlock();
         if (seatBlock != null) {
-            Set<Seat> blockSeatList = blockSeats.get(seatBlock);
-            if (blockSeatList != null) {
-                removed = blockSeatList.remove(seat);
-                if (blockSeatList.isEmpty()) {
-                    blockSeats.remove(seatBlock);
-                }
-            }
+            blockSeats.computeIfPresent(seatBlock, (b, set) -> {
+                removed[0] = set.remove(seat);
+                return set.isEmpty() ? null : set;
+            });
         }
-        if (!removed) {
-            Iterator<Map.Entry<Block, Set<Seat>>> iterator = blockSeats.entrySet().iterator();
-            while (iterator.hasNext()) {
-                Set<Seat> set = iterator.next().getValue();
-                if (set.remove(seat) && set.isEmpty()) {
-                    iterator.remove();
-                }
+        if (!removed[0]) {
+            for (Block b : new ArrayList<>(blockSeats.keySet())) {
+                blockSeats.computeIfPresent(b, (k, set) -> {
+                    set.remove(seat);
+                    return set.isEmpty() ? null : set;
+                });
             }
         }
     }
@@ -529,6 +533,10 @@ public final class SitManager {
             return null;
         }
 
+        StoneSitPose existingPose = getPoseByPlayer(player);
+        if (existingPose != null) {
+            removePose(existingPose, StopReason.SWITCH);
+        }
         Seat existingSeat = getSeatByEntity(player);
         if (existingSeat != null) {
             removeSeat(existingSeat, StopReason.SWITCH);
@@ -563,7 +571,11 @@ public final class SitManager {
 
         pose.spawn();
         poses.put(player.getUniqueId(), pose);
-        blockPoses.computeIfAbsent(block, b -> new HashSet<>()).add(pose);
+        blockPoses.compute(block, (b, set) -> {
+            Set<StoneSitPose> target = set != null ? set : ConcurrentHashMap.newKeySet();
+            target.add(pose);
+            return target;
+        });
         ensurePoseTaskRunning();
         return pose;
     }
@@ -619,35 +631,31 @@ public final class SitManager {
     }
 
     private void removePoseFromBlockMap(StoneSitPose pose) {
-        boolean removed = false;
+        final boolean[] removed = {false};
         Block poseBlock = pose.getSeat().getBlock();
         if (poseBlock != null) {
-            Set<StoneSitPose> blockPoseList = blockPoses.get(poseBlock);
-            if (blockPoseList != null) {
-                removed = blockPoseList.remove(pose);
-                if (blockPoseList.isEmpty()) {
-                    blockPoses.remove(poseBlock);
-                }
-            }
+            blockPoses.computeIfPresent(poseBlock, (b, set) -> {
+                removed[0] = set.remove(pose);
+                return set.isEmpty() ? null : set;
+            });
         }
-        if (!removed) {
-            Iterator<Map.Entry<Block, Set<StoneSitPose>>> iterator = blockPoses.entrySet().iterator();
-            while (iterator.hasNext()) {
-                Set<StoneSitPose> set = iterator.next().getValue();
-                if (set.remove(pose) && set.isEmpty()) {
-                    iterator.remove();
-                }
+        if (!removed[0]) {
+            for (Block b : new ArrayList<>(blockPoses.keySet())) {
+                blockPoses.computeIfPresent(b, (k, set) -> {
+                    set.remove(pose);
+                    return set.isEmpty() ? null : set;
+                });
             }
         }
     }
 
-    private void ensurePoseTaskRunning() {
+    private synchronized void ensurePoseTaskRunning() {
         if (poseTickTask == null && plugin.isEnabled() && !poses.isEmpty()) {
             poseTickTask = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, task -> tickPoses(), 1L, 1L);
         }
     }
 
-    private void stopPoseTaskIfIdle() {
+    private synchronized void stopPoseTaskIfIdle() {
         if (poses.isEmpty() && poseTickTask != null) {
             try {
                 poseTickTask.cancel();
@@ -965,46 +973,45 @@ public final class SitManager {
         }
 
         carrier.getScheduler().runDelayed(plugin, task -> {
-            try {
-                if (!carrier.isValid()) {
-                    return;
-                }
-                if (carrier instanceof Player playerCarrier && !playerCarrier.isOnline()) {
-                    return;
-                }
-
-                Entity currentVehicle = carrier;
-                for (Player admin : protectedAdmins) {
-                    if (!admin.isOnline() || !admin.isValid()) {
-                        continue;
-                    }
-                    Map.Entry<UUID, List<UUID>> entry = topToBottomStacks.remove(admin.getUniqueId());
-                    if (entry != null) {
-                        bottomToTopStacks.remove(entry.getKey());
-                        for (UUID entityId : entry.getValue()) {
-                            Entity e = Bukkit.getEntity(entityId);
-                            if (e != null) {
-                                e.getScheduler().run(plugin, t -> {
-                                    if (e.isValid()) e.remove();
-                                }, null);
-                            }
-                        }
-                    }
-
-                    final Entity vehicleTarget = currentVehicle;
-                    admin.teleportAsync(vehicleTarget.getLocation(), PlayerTeleportEvent.TeleportCause.PLUGIN)
-                            .whenComplete((ok, err) -> {
-                                if (Boolean.TRUE.equals(ok) && admin.isOnline() && vehicleTarget.isValid()) {
-                                    admin.getScheduler().run(plugin, t -> sitOnEntity(admin, vehicleTarget), null);
-                                }
-                            });
-                    currentVehicle = admin;
-                }
-            } finally {
+            if (!carrier.isValid() || (carrier instanceof Player playerCarrier && !playerCarrier.isOnline())) {
                 for (Player admin : protectedAdmins) {
                     carrierTeleportingAdmins.remove(admin.getUniqueId());
                     internalTeleporting.remove(admin.getUniqueId());
                 }
+                return;
+            }
+
+            Entity currentVehicle = carrier;
+            for (Player admin : protectedAdmins) {
+                UUID adminUuid = admin.getUniqueId();
+                if (!admin.isOnline() || !admin.isValid()) {
+                    carrierTeleportingAdmins.remove(adminUuid);
+                    internalTeleporting.remove(adminUuid);
+                    continue;
+                }
+                Map.Entry<UUID, List<UUID>> entry = topToBottomStacks.remove(adminUuid);
+                if (entry != null) {
+                    bottomToTopStacks.remove(entry.getKey());
+                    for (UUID entityId : entry.getValue()) {
+                        Entity e = Bukkit.getEntity(entityId);
+                        if (e != null) {
+                            e.getScheduler().run(plugin, t -> {
+                                if (e.isValid()) e.remove();
+                            }, null);
+                        }
+                    }
+                }
+
+                final Entity vehicleTarget = currentVehicle;
+                admin.teleportAsync(vehicleTarget.getLocation(), PlayerTeleportEvent.TeleportCause.PLUGIN)
+                        .whenComplete((ok, err) -> {
+                            carrierTeleportingAdmins.remove(adminUuid);
+                            internalTeleporting.remove(adminUuid);
+                            if (Boolean.TRUE.equals(ok) && admin.isOnline() && vehicleTarget.isValid()) {
+                                admin.getScheduler().run(plugin, t -> sitOnEntity(admin, vehicleTarget), null);
+                            }
+                        });
+                currentVehicle = admin;
             }
         }, () -> {
             for (Player admin : protectedAdmins) {
@@ -1277,13 +1284,13 @@ public final class SitManager {
         stopPlayerSitBanTaskIfIdle();
     }
 
-    private void ensurePlayerSitBanTaskRunning() {
+    private synchronized void ensurePlayerSitBanTaskRunning() {
         if (playerSitBanTask == null && plugin.isEnabled() && !bottomToTopStacks.isEmpty()) {
             playerSitBanTask = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, task -> tickPlayerSitBans(), 20L, 20L);
         }
     }
 
-    private void stopPlayerSitBanTaskIfIdle() {
+    private synchronized void stopPlayerSitBanTaskIfIdle() {
         if (bottomToTopStacks.isEmpty() && playerSitBanTask != null) {
             try {
                 playerSitBanTask.cancel();

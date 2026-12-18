@@ -1,6 +1,6 @@
 # 🪑 StonesitSMP – Folia-26.2 Sit-, Pose- & PlayerSit-Plugin
 
-Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.1.0).  
+Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.1.1).  
 StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-native** Sit-, Lay-, LegsUp-, Spin- und PlayerSit-Plugin (Java 25, `folia-supported: true`).
 
 ---
@@ -57,7 +57,7 @@ Alle Nachrichten werden automatisch in SmallCaps formatiert.
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.3"
 .\gradlew.bat build --no-daemon
 ```
-Die fertige JAR liegt unter `build/libs/StonesitSMP-1.1.0.jar`.
+Die fertige JAR liegt unter `build/libs/StonesitSMP-1.1.1.jar`.
 
 ---
 
@@ -75,3 +75,12 @@ Die fertige JAR liegt unter `build/libs/StonesitSMP-1.1.0.jar`.
 * **Versionierung:** Plugin auf Version `1.1.0` (`+0.1.0` Minor) angehoben.
 * **Automatischer GitHub-Update-Checker (Folia):** Prüft beim Start über `AsyncScheduler` auf neue Releases (`Z7534/StonesitSMP`) und benachrichtigt Admins (`stonesit.admin`) per `EntityScheduler`.
 * **Automatisches Config-Update:** `ConfigUtil.loadAndSync` ergänzt fehlende Optionen in `config.yml` automatisch bei jedem Start & Reload.
+
+---
+
+## 7. Changelog v1.1.1
+
+### 🧹 Folia-Concurrency- & Leak-Fixes
+* **Versionierung:** Plugin auf Version `1.1.1` (`+0.0.1` Patch) angehoben.
+* **Folia-Task- & Thread-Safety (`SitManager`, `SitListener`, `StoneSitPose`):** `poseTickTask` & `playerSitBanTask` synchronisiert (keine doppelten Dauer-Tasks), `blockSeats`/`blockPoses` auf `ConcurrentHashMap.newKeySet()` + atomares `compute(...)` umgestellt, `onSitBlockedMsgCooldown` auf `ConcurrentHashMap`, `layTicks` `volatile`, und `handleCarrierTeleport` bereinigt Teleport-Guards erst im `teleportAsync(...).whenComplete(...)`-Callback.
+* **Pose- & HttpClient-Fix:** Bestehende Posen werden in `createPose` sauber entfernt; `HttpClient` in `GitHubUpdateChecker` schließt via `try-with-resources`.

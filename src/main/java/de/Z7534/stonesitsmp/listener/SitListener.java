@@ -79,7 +79,7 @@ public final class SitListener implements Listener {
     private final SitManager sitManager;
     private final EnvironmentUtil environmentUtil;
     private final Attribute blockInteractionRangeAttribute;
-    private final Map<UUID, Long> onSitBlockedMsgCooldown = new HashMap<>();
+    private final Map<UUID, Long> onSitBlockedMsgCooldown = new java.util.concurrent.ConcurrentHashMap<>();
 
     public SitListener(StonesitSMP plugin, StoneSitConfig config, SitManager sitManager, EnvironmentUtil environmentUtil) {
         this.plugin = plugin;
