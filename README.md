@@ -1,6 +1,6 @@
 # 🪑 StonesitSMP – Folia-26.2 Sit-, Pose- & PlayerSit-Plugin
 
-Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.1.1).  
+Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.1.2).  
 StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-native** Sit-, Lay-, LegsUp-, Spin- und PlayerSit-Plugin (Java 25, `folia-supported: true`).
 
 ---
@@ -57,7 +57,7 @@ Alle Nachrichten werden automatisch in SmallCaps formatiert.
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.3"
 .\gradlew.bat build --no-daemon
 ```
-Die fertige JAR liegt unter `build/libs/StonesitSMP-1.1.1.jar`.
+Die fertige JAR liegt unter `build/libs/StonesitSMP-1.1.2.jar`.
 
 ---
 
@@ -84,3 +84,11 @@ Die fertige JAR liegt unter `build/libs/StonesitSMP-1.1.1.jar`.
 * **Versionierung:** Plugin auf Version `1.1.1` (`+0.0.1` Patch) angehoben.
 * **Folia-Task- & Thread-Safety (`SitManager`, `SitListener`, `StoneSitPose`):** `poseTickTask` & `playerSitBanTask` synchronisiert (keine doppelten Dauer-Tasks), `blockSeats`/`blockPoses` auf `ConcurrentHashMap.newKeySet()` + atomares `compute(...)` umgestellt, `onSitBlockedMsgCooldown` auf `ConcurrentHashMap`, `layTicks` `volatile`, und `handleCarrierTeleport` bereinigt Teleport-Guards erst im `teleportAsync(...).whenComplete(...)`-Callback.
 * **Pose- & HttpClient-Fix:** Bestehende Posen werden in `createPose` sauber entfernt; `HttpClient` in `GitHubUpdateChecker` schließt via `try-with-resources`.
+
+---
+
+## 8. Changelog v1.1.2
+
+### 🛏️ `/lay`-Position-Fix (Kein Absinken mehr auf MinHeight / Y=-64)
+* **Versionierung:** Plugin auf Version `1.1.2` (`+0.0.1` Patch) angehoben.
+* **Atomares Spawn-Bundle + Position-Sync (`StoneSitPose.java`):** `teleportNpcPacket` wird nun direkt atomar im Spawn-Bundle nach `metaNpcPacket` (und nach jedem `updateSkin`-EntityData-Paket) sowie als Absicherung alle 20 Ticks gesendet (inkl. `removed`-Guard für verzögerte Tasks). Der liegende Körper kann dadurch bei Lag, Chunk-Loads oder EntityData-Updates nicht mehr unten auf das Fake-Bett (`world.getMinHeight()`) snappen.
