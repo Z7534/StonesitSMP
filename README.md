@@ -1,6 +1,6 @@
 # 🪑 StonesitSMP – Folia-26.2 Sit-, Pose- & PlayerSit-Plugin
 
-Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.1.2).  
+Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.1.3).  
 StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-native** Sit-, Lay-, LegsUp-, Spin- und PlayerSit-Plugin (Java 25, `folia-supported: true`).
 
 ---
@@ -57,7 +57,7 @@ Alle Nachrichten werden automatisch in SmallCaps formatiert.
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.3"
 .\gradlew.bat build --no-daemon
 ```
-Die fertige JAR liegt unter `build/libs/StonesitSMP-1.1.2.jar`.
+Die fertige JAR liegt unter `build/libs/StonesitSMP-1.1.3.jar`.
 
 ---
 
@@ -92,3 +92,10 @@ Die fertige JAR liegt unter `build/libs/StonesitSMP-1.1.2.jar`.
 ### 🛏️ `/lay`-Position-Fix (Kein Absinken mehr auf MinHeight / Y=-64)
 * **Versionierung:** Plugin auf Version `1.1.2` (`+0.0.1` Patch) angehoben.
 * **Atomares Spawn-Bundle + Position-Sync (`StoneSitPose.java`):** `teleportNpcPacket` wird nun direkt atomar im Spawn-Bundle nach `metaNpcPacket` (und nach jedem `updateSkin`-EntityData-Paket) sowie als Absicherung alle 20 Ticks gesendet (inkl. `removed`-Guard für verzögerte Tasks). Der liegende Körper kann dadurch bei Lag, Chunk-Loads oder EntityData-Updates nicht mehr unten auf das Fake-Bett (`world.getMinHeight()`) snappen.
+
+---
+
+## Changelog v1.1.3
+
+* **Versionierung:** Patch-Update auf $(System.Collections.Hashtable.T).
+* **Build-Fix: Die Version in der plugin.yml wurde nicht neu erzeugt, daher zeigte /pl eine alte Version. processResources registriert Version und Beschreibung nun als Task-Inputs.**
