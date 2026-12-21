@@ -188,7 +188,7 @@ public final class SitManager {
             config.sendActionBar(player, "action-sit-info");
         }
 
-        Seat seat = new Seat(block, seatLocation, entity, seatEntity, returnLocation);
+        Seat seat = new Seat(block, seatLocation, entity, seatEntity, returnLocation, canRotate);
         seats.put(entity.getUniqueId(), seat);
         blockSeats.compute(block, (b, set) -> {
             Set<Seat> target = set != null ? set : ConcurrentHashMap.newKeySet();

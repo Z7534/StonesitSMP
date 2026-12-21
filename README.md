@@ -1,6 +1,6 @@
 # 🪑 StonesitSMP – Folia-26.2 Sit-, Pose- & PlayerSit-Plugin
 
-Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.2.1).  
+Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.2.2).  
 StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-native** Sit-, Lay-, LegsUp-, Spin- und PlayerSit-Plugin (Java 25, `folia-supported: true`).
 
 ---
@@ -113,3 +113,11 @@ Die fertige JAR liegt unter `build/libs/StonesitSMP-1.2.1.jar`.
 ### /lay – Auf Kopf & Beine setzen (v1.2.1)
 - Man kann sich nun sowohl auf die Beine als auch auf den Kopf eines mit /lay liegenden Spielers setzen (per /sit **und** per Rechtsklick), ohne den liegenden Spieler rauszukicken.
 - Visuell bleibt der liegende Spieler exakt unverändert; der fehlerhafte headHitbox-ArmorStand wurde entfernt.
+
+---
+
+## Changelog v1.2.2
+
+### /lay – Rechtsklick auf Beine & Live-Rotation (v1.2.2, Folia 26.2)
+- **Rechtsklick auf die Beine (`trySitOnLayingLegs`):** Spieler können sich nun auch per Rechtsklick auf die Beine eines mit `/lay` oder `/legsup` liegenden Spielers setzen (funktioniert auch auf normalen Vollblöcken).
+- **Zentriertes Sitzen & Live-Bein-Rotation:** Sowohl auf dem Kopf als auch auf den Beinen wird zentriert hingesetzt (`sitInBlockCenter = true`) und der Sitz-ArmorStand dreht sich beim Umschauen live mit der Blickrichtung mit (`Seat.canRotate`, 100 % Folia-region-lokal), sodass die Beine exakt gerade ausgerichtet werden können.
