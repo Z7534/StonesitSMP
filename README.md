@@ -1,6 +1,6 @@
 # 🪑 StonesitSMP – Folia-26.2 Sit-, Pose- & PlayerSit-Plugin
 
-Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.2.0).  
+Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.2.1).  
 StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-native** Sit-, Lay-, LegsUp-, Spin- und PlayerSit-Plugin (Java 25, `folia-supported: true`).
 
 ---
@@ -57,7 +57,7 @@ Alle Nachrichten werden automatisch in SmallCaps formatiert.
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.3"
 .\gradlew.bat build --no-daemon
 ```
-Die fertige JAR liegt unter `build/libs/StonesitSMP-1.2.0.jar`.
+Die fertige JAR liegt unter `build/libs/StonesitSMP-1.2.1.jar`.
 
 ---
 
@@ -105,3 +105,11 @@ Die fertige JAR liegt unter `build/libs/StonesitSMP-1.2.0.jar`.
 * **Versionierung:** Minor-Update auf `1.2.0` (`+0.1.0`).
 * **`/lay` Kopf-Hitbox (`StoneSitPose.java`):** Der liegende Körper bleibt wie bisher unten auf dem Block. Die unsichtbare Kopf-Hitbox sitzt horizontal am gerenderten Kopfzentrum des liegenden NPCs und in einer Höhe, die per Vanilla-Passenger-Attachment exakt dieselbe Sitzhöhe wie auf den Beinen ergibt; andere Spieler können sich per Rechtsklick auf Beine oder Kopf setzen (Kopf-Sitzen). Die Hitbox verschwindet automatisch, wenn der liegende Spieler aufsteht.
 * **`/legsup`:** Bleibt unverändert.
+
+---
+
+## Changelog v1.2.1
+
+### /lay – Auf Kopf & Beine setzen (v1.2.1)
+- Man kann sich nun sowohl auf die Beine als auch auf den Kopf eines mit /lay liegenden Spielers setzen (per /sit **und** per Rechtsklick), ohne den liegenden Spieler rauszukicken.
+- Visuell bleibt der liegende Spieler exakt unverändert; der fehlerhafte headHitbox-ArmorStand wurde entfernt.
