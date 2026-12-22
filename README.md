@@ -1,6 +1,6 @@
 # 🪑 StonesitSMP – Folia-26.2 Sit-, Pose- & PlayerSit-Plugin
 
-Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.2.2).  
+Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.3.0).  
 StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-native** Sit-, Lay-, LegsUp-, Spin- und PlayerSit-Plugin (Java 25, `folia-supported: true`).
 
 ---
@@ -19,6 +19,7 @@ StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-nat
 11. [Changelog v1.2.0](#changelog-v120)
 12. [Changelog v1.2.1](#changelog-v121)
 13. [Changelog v1.2.2](#changelog-v122)
+14. [Changelog v1.3.0](#changelog-v130)
 
 ---
 
@@ -128,3 +129,13 @@ Die fertige JAR liegt unter `build/libs/StonesitSMP-1.2.1.jar`.
 ### /lay – Rechtsklick auf Beine & Live-Rotation (v1.2.2, Folia 26.2)
 - **Rechtsklick auf die Beine (`trySitOnLayingLegs`):** Spieler können sich nun auch per Rechtsklick auf die Beine eines mit `/lay` oder `/legsup` liegenden Spielers setzen (funktioniert auch auf normalen Vollblöcken).
 - **Zentriertes Sitzen & Live-Bein-Rotation:** Sowohl auf dem Kopf als auch auf den Beinen wird zentriert hingesetzt (`sitInBlockCenter = true`) und der Sitz-ArmorStand dreht sich beim Umschauen live mit der Blickrichtung mit (`Seat.canRotate`, 100 % Folia-region-lokal), sodass die Beine exakt gerade ausgerichtet werden können.
+
+---
+
+## Changelog v1.3.0
+
+### 🔔 Live GitHub-Release-Update-Benachrichtigung im Chat (Folia 26.2)
+* **Versionierung:** Plugin auf Version `1.3.0` (`+0.1.0` Minor) angehoben.
+* **Live-Update-Checker (`GitHubUpdateChecker`):**
+  * Prüft im laufenden Betrieb alle 5 Minuten über den Folia `AsyncScheduler` mit HTTP-`ETag`/`If-None-Match` (`304 Not Modified`) auf neue GitHub Releases.
+  * Informiert alle aktuell online befindlichen Admins (OP oder `stonesit.admin`) sofort per `GlobalRegionScheduler` + `EntityScheduler` mit klickbarer SmallCaps-Nachricht, einheitlichem `»`-Prefix & Hover-URL (1× pro neuer Version, Join-Hinweis bleibt zusätzlich aktiv).
