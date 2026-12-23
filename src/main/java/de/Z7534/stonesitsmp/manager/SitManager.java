@@ -53,6 +53,7 @@ public final class SitManager {
     private final StonesitSMP plugin;
     private final StoneSitConfig config;
     private final EnvironmentUtil environmentUtil;
+    private CrawlManager crawlManager;
 
     private final Map<UUID, Seat> seats = new ConcurrentHashMap<>();
     private final Map<Block, Set<Seat>> blockSeats = new ConcurrentHashMap<>();
@@ -76,6 +77,10 @@ public final class SitManager {
         this.plugin = plugin;
         this.config = config;
         this.environmentUtil = environmentUtil;
+    }
+
+    public void setCrawlManager(CrawlManager crawlManager) {
+        this.crawlManager = crawlManager;
     }
 
     public Map<UUID, Seat> getAllSeats() {
@@ -166,6 +171,9 @@ public final class SitManager {
         }
 
         if (entity instanceof Player player) {
+            if (crawlManager != null) {
+                crawlManager.stopCrawl(player);
+            }
             StoneSitPose pose = getPoseByPlayer(player);
             if (pose != null) {
                 removePose(pose, StopReason.SWITCH);
@@ -549,6 +557,9 @@ public final class SitManager {
     public StoneSitPose createPose(Block block, Player player, PoseType poseType, double xOffset, double yOffset, double zOffset, float seatRotation, boolean sitInBlockCenter) {
         if (player == null || !player.isValid() || !StoneSitPose.isAvailable()) {
             return null;
+        }
+        if (crawlManager != null) {
+            crawlManager.stopCrawl(player);
         }
 
         StoneSitPose existingPose = getPoseByPlayer(player);

@@ -1,6 +1,6 @@
 # 🪑 StonesitSMP – Folia-26.2 Sit-, Pose- & PlayerSit-Plugin
 
-Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.3.0).  
+Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.4.0).  
 StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-native** Sit-, Lay-, LegsUp-, Spin- und PlayerSit-Plugin (Java 25, `folia-supported: true`).
 
 ---
@@ -20,6 +20,7 @@ StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-nat
 12. [Changelog v1.2.1](#changelog-v121)
 13. [Changelog v1.2.2](#changelog-v122)
 14. [Changelog v1.3.0](#changelog-v130)
+15. [Changelog v1.4.0](#changelog-v140)
 
 ---
 
@@ -40,6 +41,7 @@ StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-nat
 | `/lay` | `/glay`, `/layback`, `/glayback` | Legt dich auf den aktuellen Block | `stonesit.lay` |
 | `/legsup` | `/glegsup` | Legt dich mit angewinkelten Beinen hin | `stonesit.legsup` |
 | `/spin` | `/gspin`, `/stonespin` | Startet eine 360°-Spin-Animation | `stonesit.spin` |
+| `/crawl` | `/gcrawl`, `/stonecrawl` | Lässt dich am Boden kriechen (1-Block-Tunnel) | `stonesit.crawl` |
 | `/stonesitreload` | `/gsitreload` | Lädt `config.yml` neu | `stonesit.reload` |
 
 ---
@@ -139,3 +141,14 @@ Die fertige JAR liegt unter `build/libs/StonesitSMP-1.2.1.jar`.
 * **Live-Update-Checker (`GitHubUpdateChecker`):**
   * Prüft im laufenden Betrieb alle 5 Minuten über den Folia `AsyncScheduler` mit HTTP-`ETag`/`If-None-Match` (`304 Not Modified`) auf neue GitHub Releases.
   * Informiert alle aktuell online befindlichen Admins (OP oder `stonesit.admin`) sofort per `GlobalRegionScheduler` + `EntityScheduler` mit klickbarer SmallCaps-Nachricht, einheitlichem `»`-Prefix & Hover-URL (1× pro neuer Version, Join-Hinweis bleibt zusätzlich aktiv).
+
+---
+
+## Changelog v1.4.0
+
+### 🐍 Neues Feature: `/crawl` (Kriechen, Folia 26.2)
+* **Versionierung:** Plugin auf Version `1.4.0` (`+0.1.0` Minor) angehoben.
+* **Kriech-Befehl (`/crawl`, Aliase `/gcrawl`, `/stonecrawl`):**
+  * Ermöglicht das Kriechen am Boden (inkl. 1-Block-Tunneln) über clientseitige Fake-Barrier-Blöcke und serverseitigen Swim-Pose-Lock (`CrawlManager`, `CrawlCommand`, `CrawlListener`), 100 % Folia-nativ per `EntityScheduler`.
+  * Respektiert Welt-/Regions-/WorldGuard-Regeln, Command-Blacklist, `get-up-sneak` und `get-up-damage`.
+  * Neue Permission `stonesit.crawl` (in `stonesit.pose.*` und `stonesit.*` enthalten) sowie PlaceholderAPI-Support (`%stonesit_crawling%` und `%stonesit_pose%` → `crawl`).
