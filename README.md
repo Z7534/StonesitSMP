@@ -1,6 +1,6 @@
 # 🪑 StonesitSMP – Folia-26.2 Sit-, Pose- & PlayerSit-Plugin
 
-Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.4.0).  
+Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.4.1).  
 StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-native** Sit-, Lay-, LegsUp-, Spin- und PlayerSit-Plugin (Java 25, `folia-supported: true`).
 
 ---
@@ -21,6 +21,7 @@ StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-nat
 13. [Changelog v1.2.2](#changelog-v122)
 14. [Changelog v1.3.0](#changelog-v130)
 15. [Changelog v1.4.0](#changelog-v140)
+16. [Changelog v1.4.1](#changelog-v141)
 
 ---
 
@@ -152,3 +153,16 @@ Die fertige JAR liegt unter `build/libs/StonesitSMP-1.2.1.jar`.
   * Ermöglicht das Kriechen am Boden (inkl. 1-Block-Tunneln) über clientseitige Fake-Barrier-Blöcke und serverseitigen Swim-Pose-Lock (`CrawlManager`, `CrawlCommand`, `CrawlListener`), 100 % Folia-nativ per `EntityScheduler`.
   * Respektiert Welt-/Regions-/WorldGuard-Regeln, Command-Blacklist, `get-up-sneak` und `get-up-damage`.
   * Neue Permission `stonesit.crawl` (in `stonesit.pose.*` und `stonesit.*` enthalten) sowie PlaceholderAPI-Support (`%stonesit_crawling%` und `%stonesit_pose%` → `crawl`).
+
+---
+
+## Changelog v1.4.1
+
+### 🛡️ Sicherheits- & Folia-Thread-Safety-Fixes
+* **Versionierung:** Plugin auf Version `1.4.1` (`+0.0.1` Patch) angehoben.
+* **Fallschaden-Bypass behoben (`SitListener`):** Vor dem Hinsetzen per Block-Klick, Lay-Bein-Klick, Lay-Spieler-Klick und PlayerSit wird nun geprüft, dass der Spieler am Boden steht (`isOnGround() && fallDistance < 1.5f`).
+* **Wand-Clipping behoben (`SitListener.trySitOnLayingPlayer`):** Prüft nun Weltgleichheit, Maximaldistanz (`<= 4.5` Blöcke) und Sichtlinie (`hasLineOfSight`), bevor sich ein Spieler auf einen liegenden Spieler setzen darf.
+* **Folia Thread-Safety (`SitManager`, `CrawlManager`):**
+  * `checkPoseNightSkip` / `triggerWorldNightSkip`: Spielerstatus (`isValid`, `isSleeping`, `getGameMode`, `getWorld`) wird ausschließlich auf dem jeweiligen `EntityScheduler` abgefragt, während Zeit-/Wetter-Skips sauber auf dem `GlobalRegionScheduler` laufen.
+  * `moveSeat`: Passenger-Re-Add nach `teleportAsync` erfolgt erst im `.thenAccept(...)`-Callback auf dem `EntityScheduler` des Seats (mit `internalTeleporting`-Guard).
+  * `CrawlManager.restoreBarrier`: Prüft `Bukkit.isOwnedByCurrentRegion(...)` und liest BlockData regionsübergreifend über `Bukkit.getRegionScheduler().execute(...)`.

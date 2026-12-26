@@ -35,6 +35,7 @@ import org.bukkit.permissions.PermissionAttachmentInfo;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public final class SitManager {
 
@@ -62,6 +63,7 @@ public final class SitManager {
     private final Map<Block, Set<StoneSitPose>> blockPoses = new ConcurrentHashMap<>();
     private ScheduledTask poseTickTask;
     private int nightSkipCheckCounter = 0;
+    private final Set<UUID> pendingNightSkipChecks = ConcurrentHashMap.newKeySet();
 
     private final Map<UUID, Map.Entry<UUID, List<UUID>>> bottomToTopStacks = new ConcurrentHashMap<>();
     private final Map<UUID, Map.Entry<UUID, List<UUID>>> topToBottomStacks = new ConcurrentHashMap<>();
@@ -285,10 +287,38 @@ public final class SitManager {
             return target;
         });
         seat.setLocation(newSeatLocation);
-        setEntityLocation(seatEntity, newSeatLocation);
-        if (!seatEntity.isValid() || !seatEntity.getPassengers().contains(entity)) {
-            removeSeat(seat, StopReason.ENVIRONMENT, false);
-        }
+        UUID seatUuid = seatEntity.getUniqueId();
+        UUID riderUuid = entity.getUniqueId();
+        internalTeleporting.add(seatUuid);
+        internalTeleporting.add(riderUuid);
+        seatEntity.teleportAsync(newSeatLocation, PlayerTeleportEvent.TeleportCause.PLUGIN).thenAccept(success -> {
+            if (!plugin.isEnabled()) {
+                internalTeleporting.remove(seatUuid);
+                internalTeleporting.remove(riderUuid);
+                return;
+            }
+            seatEntity.getScheduler().run(plugin, t -> {
+                try {
+                    if (!Boolean.TRUE.equals(success) || !seatEntity.isValid() || !entity.isValid() || seats.get(riderUuid) != seat) {
+                        removeSeat(seat, StopReason.ENVIRONMENT, false);
+                        return;
+                    }
+                    if (!seatEntity.getPassengers().contains(entity) && !seatEntity.addPassenger(entity)) {
+                        removeSeat(seat, StopReason.ENVIRONMENT, false);
+                    }
+                } finally {
+                    internalTeleporting.remove(seatUuid);
+                    internalTeleporting.remove(riderUuid);
+                }
+            }, () -> {
+                internalTeleporting.remove(seatUuid);
+                internalTeleporting.remove(riderUuid);
+            });
+        }).exceptionally(ex -> {
+            internalTeleporting.remove(seatUuid);
+            internalTeleporting.remove(riderUuid);
+            return null;
+        });
     }
 
     public boolean removeSeat(Seat seat, StopReason stopReason) {
@@ -714,17 +744,25 @@ public final class SitManager {
     }
 
     private void checkPoseNightSkip() {
-        if (!config.isPoseLayNightSkip() || poses.isEmpty()) {
+        if (!config.isPoseLayNightSkip() || poses.isEmpty() || !plugin.isEnabled()) {
             return;
         }
 
         Set<World> activeWorlds = new HashSet<>();
         for (StoneSitPose pose : poses.values()) {
-            if (pose.getPoseType() != PoseType.SPIN && pose.getLayTicks() >= 100 && pose.getPlayer().isValid()) {
-                activeWorlds.add(pose.getPlayer().getWorld());
+            if (pose.getPoseType() != PoseType.SPIN && pose.getLayTicks() >= 100) {
+                World world = pose.getSeat().getLocation().getWorld();
+                if (world != null) {
+                    activeWorlds.add(world);
+                }
             }
         }
         if (activeWorlds.isEmpty()) {
+            return;
+        }
+
+        List<Player> onlinePlayers = new ArrayList<>(Bukkit.getOnlinePlayers());
+        if (onlinePlayers.isEmpty()) {
             return;
         }
 
@@ -744,39 +782,73 @@ public final class SitManager {
                 continue;
             }
 
-            List<Player> worldPlayers = world.getPlayers();
-            int eligiblePlayers = 0;
-            int restingPlayers = 0;
-
-            for (Player p : worldPlayers) {
-                if (p.getGameMode() == GameMode.SPECTATOR) {
-                    continue;
-                }
-                eligiblePlayers++;
-                if (p.isSleeping()) {
-                    restingPlayers++;
-                } else if (poses.containsKey(p.getUniqueId())) {
-                    StoneSitPose pose = poses.get(p.getUniqueId());
-                    if (pose != null && pose.getPoseType() != PoseType.SPIN && pose.getLayTicks() >= 100) {
-                        restingPlayers++;
-                    }
-                }
-            }
-
-            if (eligiblePlayers <= 0) {
+            UUID worldUid = world.getUID();
+            if (!pendingNightSkipChecks.add(worldUid)) {
                 continue;
             }
 
-            boolean shouldSkip = false;
-            if (playersSleepingPercentage <= 0) {
-                shouldSkip = restingPlayers > 0;
-            } else {
-                int needed = (int) Math.ceil((eligiblePlayers * (double) playersSleepingPercentage) / 100.0);
-                shouldSkip = restingPlayers >= needed;
-            }
+            AtomicInteger remaining = new AtomicInteger(onlinePlayers.size());
+            AtomicInteger eligiblePlayers = new AtomicInteger(0);
+            AtomicInteger restingPlayers = new AtomicInteger(0);
 
-            if (shouldSkip) {
-                triggerWorldNightSkip(world);
+            Runnable finishOne = () -> {
+                if (remaining.decrementAndGet() != 0) {
+                    return;
+                }
+                if (!plugin.isEnabled()) {
+                    pendingNightSkipChecks.remove(worldUid);
+                    return;
+                }
+                Bukkit.getGlobalRegionScheduler().execute(plugin, () -> {
+                    try {
+                        int eligible = eligiblePlayers.get();
+                        int resting = restingPlayers.get();
+                        if (eligible <= 0 || !world.isBedWorks()) {
+                            return;
+                        }
+                        long nowTime = world.getTime();
+                        boolean stillNight = nowTime >= 12542L && nowTime <= 23460L;
+                        if (!stillNight && !world.isThundering()) {
+                            return;
+                        }
+                        int pct = world.getGameRuleValue(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
+                        if (pct > 100) {
+                            return;
+                        }
+                        boolean shouldSkip = (pct <= 0)
+                                ? resting > 0
+                                : resting >= (int) Math.ceil((eligible * (double) pct) / 100.0);
+                        if (shouldSkip) {
+                            triggerWorldNightSkip(world);
+                        }
+                    } finally {
+                        pendingNightSkipChecks.remove(worldUid);
+                    }
+                });
+            };
+
+            for (Player p : onlinePlayers) {
+                ScheduledTask task = p.getScheduler().run(plugin, t -> {
+                    try {
+                        if (p.isOnline() && p.isValid() && world.equals(p.getWorld())
+                                && p.getGameMode() != GameMode.SPECTATOR) {
+                            eligiblePlayers.incrementAndGet();
+                            if (p.isSleeping()) {
+                                restingPlayers.incrementAndGet();
+                            } else {
+                                StoneSitPose pose = poses.get(p.getUniqueId());
+                                if (pose != null && pose.getPoseType() != PoseType.SPIN && pose.getLayTicks() >= 100) {
+                                    restingPlayers.incrementAndGet();
+                                }
+                            }
+                        }
+                    } finally {
+                        finishOne.run();
+                    }
+                }, finishOne);
+                if (task == null) {
+                    finishOne.run();
+                }
             }
         }
     }
@@ -805,10 +877,10 @@ public final class SitManager {
             world.setWeatherDuration(0);
         }
 
-        for (Player p : world.getPlayers()) {
+        for (Player p : Bukkit.getOnlinePlayers()) {
             if (p.isOnline()) {
                 p.getScheduler().run(plugin, task -> {
-                    if (p.isValid()) {
+                    if (p.isValid() && world.equals(p.getWorld())) {
                         try {
                             p.setStatistic(Statistic.TIME_SINCE_REST, 0);
                         } catch (Throwable ignored) {}
@@ -820,8 +892,12 @@ public final class SitManager {
         if (config.isPoseLayWakeupMorning()) {
             for (StoneSitPose pose : new ArrayList<>(poses.values())) {
                 Player p = pose.getPlayer();
-                if (pose.getPoseType() != PoseType.SPIN && p != null && p.getWorld().equals(world)) {
-                    p.getScheduler().run(plugin, task -> removePose(pose, StopReason.GET_UP, true), null);
+                if (pose.getPoseType() != PoseType.SPIN && p != null && p.isOnline()) {
+                    p.getScheduler().run(plugin, task -> {
+                        if (p.isValid() && world.equals(p.getWorld())) {
+                            removePose(pose, StopReason.GET_UP, true);
+                        }
+                    }, null);
                 }
             }
         }

@@ -215,13 +215,31 @@ public final class CrawlManager {
         if (player == null || !player.isOnline() || barrierLoc == null || barrierLoc.getWorld() == null) {
             return;
         }
-        if (!barrierLoc.getWorld().equals(player.getWorld())) {
-            return;
+        Location locCopy = barrierLoc.clone();
+        if (Bukkit.isOwnedByCurrentRegion(locCopy)) {
+            if (!locCopy.getWorld().equals(player.getWorld())) {
+                return;
+            }
+            if (!locCopy.getWorld().isChunkLoaded(locCopy.getBlockX() >> 4, locCopy.getBlockZ() >> 4)) {
+                return;
+            }
+            player.sendBlockChange(locCopy, locCopy.getBlock().getBlockData());
+        } else if (plugin.isEnabled()) {
+            Bukkit.getRegionScheduler().execute(plugin, locCopy, () -> {
+                if (!player.isOnline()) {
+                    return;
+                }
+                if (!locCopy.getWorld().isChunkLoaded(locCopy.getBlockX() >> 4, locCopy.getBlockZ() >> 4)) {
+                    return;
+                }
+                BlockData realData = locCopy.getBlock().getBlockData();
+                player.getScheduler().run(plugin, task -> {
+                    if (player.isOnline() && locCopy.getWorld().equals(player.getWorld())) {
+                        player.sendBlockChange(locCopy, realData);
+                    }
+                }, null);
+            });
         }
-        if (!barrierLoc.getWorld().isChunkLoaded(barrierLoc.getBlockX() >> 4, barrierLoc.getBlockZ() >> 4)) {
-            return;
-        }
-        player.sendBlockChange(barrierLoc, barrierLoc.getBlock().getBlockData());
     }
 
     private static boolean sameBlock(Location a, Location b) {

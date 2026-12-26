@@ -124,6 +124,9 @@ public final class SitListener implements Listener {
         if (!player.isValid() || player.isSneaking() || player.getGameMode() == GameMode.SPECTATOR) {
             return;
         }
+        if (!player.isOnGround() || player.getFallDistance() >= 1.5f) {
+            return;
+        }
 
         if (!environmentUtil.isEntityInAllowedWorld(player)) {
             return;
@@ -290,6 +293,9 @@ public final class SitListener implements Listener {
         if (!player.isValid() || player.isSneaking() || player.getGameMode() == GameMode.SPECTATOR) {
             return true;
         }
+        if (!player.isOnGround() || player.getFallDistance() >= 1.5f) {
+            return true;
+        }
         if (!EnvironmentUtil.hasPermission(player, "stonesit.sit", "stonesit.sitclick", "stonesit.sit.*", "GSit.Sit", "GSit.SitClick", "GSit.Sit.*")) {
             return true;
         }
@@ -298,6 +304,11 @@ public final class SitListener implements Listener {
         }
         Block headBlock = pose.getSeat().getBlock();
         if (headBlock == null) {
+            return true;
+        }
+        if (!player.getWorld().equals(target.getWorld())
+                || player.getLocation().distanceSquared(headBlock.getLocation().add(0.5d, 0.5d, 0.5d)) > 20.25d
+                || !player.hasLineOfSight(target)) {
             return true;
         }
         Seat existingSeat = sitManager.getSeatByEntity(player);
@@ -338,6 +349,9 @@ public final class SitListener implements Listener {
             return false;
         }
         if (!player.isValid() || player.isSneaking() || player.getGameMode() == GameMode.SPECTATOR) {
+            return false;
+        }
+        if (!player.isOnGround() || player.getFallDistance() >= 1.5f) {
             return false;
         }
         if (!environmentUtil.isEntityInAllowedWorld(player)) {
@@ -389,6 +403,9 @@ public final class SitListener implements Listener {
         }
 
         if (!player.isValid() || !target.isValid() || player.isSneaking() || player.getGameMode() == GameMode.SPECTATOR) {
+            return;
+        }
+        if (!player.isOnGround() || player.getFallDistance() >= 1.5f) {
             return;
         }
 
