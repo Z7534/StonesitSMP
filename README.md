@@ -1,6 +1,6 @@
 # 🪑 StonesitSMP – Folia-26.2 Sit-, Pose- & PlayerSit-Plugin
 
-Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.4.1).  
+Willkommen in der offiziellen Dokumentation für **StonesitSMP** (Version 1.4.2).  
 StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-native** Sit-, Lay-, LegsUp-, Spin- und PlayerSit-Plugin (Java 25, `folia-supported: true`).
 
 ---
@@ -22,6 +22,7 @@ StonesitSMP ist das aus **ZtoneSMP** ausgelagerte, vollständig **Folia-26.2-nat
 14. [Changelog v1.3.0](#changelog-v130)
 15. [Changelog v1.4.0](#changelog-v140)
 16. [Changelog v1.4.1](#changelog-v141)
+17. [Changelog v1.4.2](#changelog-v142)
 
 ---
 
@@ -68,7 +69,7 @@ Alle Nachrichten werden automatisch in SmallCaps formatiert.
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.3"
 .\gradlew.bat build --no-daemon
 ```
-Die fertige JAR liegt unter `build/libs/StonesitSMP-1.2.1.jar`.
+Die fertige JAR liegt unter `build/libs/StonesitSMP-1.4.2.jar`.
 
 ---
 
@@ -166,3 +167,11 @@ Die fertige JAR liegt unter `build/libs/StonesitSMP-1.2.1.jar`.
   * `checkPoseNightSkip` / `triggerWorldNightSkip`: Spielerstatus (`isValid`, `isSleeping`, `getGameMode`, `getWorld`) wird ausschließlich auf dem jeweiligen `EntityScheduler` abgefragt, während Zeit-/Wetter-Skips sauber auf dem `GlobalRegionScheduler` laufen.
   * `moveSeat`: Passenger-Re-Add nach `teleportAsync` erfolgt erst im `.thenAccept(...)`-Callback auf dem `EntityScheduler` des Seats (mit `internalTeleporting`-Guard).
   * `CrawlManager.restoreBarrier`: Prüft `Bukkit.isOwnedByCurrentRegion(...)` und liest BlockData regionsübergreifend über `Bukkit.getRegionScheduler().execute(...)`.
+
+---
+
+## Changelog v1.4.2
+
+### 🪑 Schnelles Sitz-Wechseln („Teppich-Rutschen") wiederhergestellt (Folia 26.2)
+* **Versionierung:** Plugin auf Version `1.4.2` (`+0.0.1` Patch) angehoben.
+* **Sitz-Wechsel-Fix (`SitListener.canSitFromCurrentState`):** Spieler, die bereits auf einem Sitz (`Seat`), in einer Pose (`/lay`, `/legsup`, `/spin`) oder auf einem am Boden stehenden/sitzenden PlayerSit-Stapel sitzen, können nun wieder direkt und schnell per Rechtsklick von Block zu Block (z. B. von Teppich zu Teppich / Stufe zu Stufe) sowie auf liegende oder stehende Spieler wechseln – da beim Sitzen auf einem ArmorStand `player.isOnGround()` serverseitig `false` liefert. Der Fallschaden-Bypass-Schutz beim Fallen in der Luft (`!isOnGround() || fallDistance >= 1.5f`) bleibt vollständig aktiv.
