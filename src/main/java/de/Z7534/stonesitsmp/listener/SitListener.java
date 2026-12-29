@@ -429,9 +429,6 @@ public final class SitListener implements Listener {
         if (!player.isValid() || !target.isValid() || player.isSneaking() || player.getGameMode() == GameMode.SPECTATOR) {
             return;
         }
-        if (!canSitFromCurrentState(player)) {
-            return;
-        }
 
         if (!environmentUtil.isEntityInAllowedWorld(player)) {
             return;
